@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cheapest Flights from Toronto — May 20, 2026</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f2d53 100%);
+      padding: 2.5rem 1.5rem 2rem;
+      text-align: center;
+      border-bottom: 1px solid #1e40af44;
+    }
+    header .badge {
+      display: inline-block;
+      background: #2563eb22;
+      border: 1px solid #3b82f6;
+      color: #93c5fd;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+    header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+      font-weight: 800;
+      color: #f1f5f9;
+      letter-spacing: -0.02em;
+    }
+    header h1 span { color: #60a5fa; }
+    header p {
+      margin-top: 0.5rem;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+    header .meta {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-top: 1.2rem;
+      flex-wrap: wrap;
+    }
+    header .meta span {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #64748b;
+      font-size: 0.8rem;
+    }
+    header .meta span strong { color: #94a3b8; }
+
+    /* ─── SORT BAR ─── */
+    .sort-bar {
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      padding: 0.8rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+      color: #64748b;
+      flex-wrap: wrap;
+    }
+    .sort-bar strong { color: #94a3b8; margin-right: 0.25rem; }
+    .tag {
+      background: #1e3a5f;
+      border: 1px solid #2563eb55;
+      color: #93c5fd;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 500;
+    }
+
+    /* ─── MAIN LAYOUT ─── */
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 2rem 1rem 4rem;
+    }
+
+    /* ─── DESTINATION SECTION ─── */
+    .dest-section { margin-bottom: 2.5rem; }
+    .dest-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .dest-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .dest-flag { font-size: 1.5rem; line-height: 1; }
+    .dest-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+    .dest-sub {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 0.1rem;
+    }
+    .dest-best-price {
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+    .dest-best-price strong {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #34d399;
+    }
+
+    /* ─── FLIGHT CARD ─── */
+    .flights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 0.9rem;
+    }
+    .flight-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+      transition: border-color 0.2s, transform 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .flight-card:hover {
+      border-color: #3b82f6;
+      transform: translateY(-2px);
+    }
+    .flight-card.cheapest {
+      border-color: #059669;
+      background: linear-gradient(135deg, #1e293b 0%, #0a2a1e 100%);
+    }
+    .flight-card.cheapest::before {
+      content: "BEST DEAL";
+      position: absolute;
+      top: 10px; right: -22px;
+      background: #059669;
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 0.25rem 2rem;
+      transform: rotate(45deg);
+    }
+
+    /* airline row */
+    .airline-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+    .airline-badge {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+    .fare-badge {
+      font-size: 0.68rem;
+      color: #64748b;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 0.15rem 0.45rem;
+    }
+
+    /* time row */
+    .time-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+    .time-block { text-align: center; }
+    .time {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: -0.02em;
+    }
+    .airport-code {
+      font-size: 0.68rem;
+      color: #64748b;
+      font-weight: 500;
+      margin-top: 0.05rem;
+    }
+    .flight-line {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+    }
+    .line-track {
+      width: 100%;
+      height: 2px;
+      background: #334155;
+      position: relative;
+    }
+    .line-track::before, .line-track::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #475569;
+    }
+    .line-track::before { left: 0; }
+    .line-track::after { right: 0; }
+    .stop-dot {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #1e293b;
+    }
+    .duration-label {
+      font-size: 0.68rem;
+      color: #64748b;
+    }
+    .stops-label {
+      font-size: 0.65rem;
+      color: #f59e0b;
+    }
+    .stops-label.nonstop { color: #34d399; }
+
+    /* detail row */
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.75rem;
+    }
+    .price-block { }
+    .price {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #34d399;
+      line-height: 1;
+    }
+    .price-sub {
+      font-size: 0.65rem;
+      color: #64748b;
+      margin-top: 0.15rem;
+    }
+    .book-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.45rem 1rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .book-btn:hover { background: #1d4ed8; }
+
+    /* baggage pills */
+    .bag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.65rem;
+    }
+    .bag-pill {
+      font-size: 0.63rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      border: 1px solid;
+    }
+    .bag-ok { border-color: #059669; color: #34d399; background: #05966910; }
+    .bag-fee { border-color: #d97706; color: #fbbf24; background: #d9770610; }
+    .bag-no  { border-color: #dc2626; color: #f87171; background: #dc262610; }
+
+    /* ─── DISCLAIMER ─── */
+    .disclaimer {
+      text-align: center;
+      color: #475569;
+      font-size: 0.75rem;
+      padding: 1.5rem 1rem 0;
+      border-top: 1px solid #1e293b;
+      line-height: 1.6;
+    }
+    .disclaimer a { color: #3b82f6; }
+
+    /* ─── LEGEND ─── */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Live Prices &bull; May 15, 2026</div>
+  <h1>Cheapest Flights from <span>Toronto</span></h1>
+  <p>Economy class &bull; Departing May 20, 2026 &bull; 1 adult &bull; Sorted by lowest price</p>
+  <div class="meta">
+    <span><strong>5</strong> destinations</span>
+    <span><strong>15</strong> flights found</span>
+    <span>Prices in <strong>USD</strong></span>
+    <span>Data via <strong>Expedia</strong></span>
+  </div>
+</header>
+
+<div class="sort-bar">
+  <strong>Airports:</strong>
+  <span class="tag">YYZ — Pearson Intl</span>
+  <span class="tag">YTZ — Billy Bishop</span>
+  <span style="margin-left:auto; color:#475569;">Prices include taxes &amp; fees &bull; Basic/Economy fares</span>
+</div>
+
+<main>
+  <div class="legend">
+    <div class="legend-item"><div class="dot" style="background:#34d399"></div> Non-stop</div>
+    <div class="legend-item"><div class="dot" style="background:#f59e0b"></div> 1 Stop</div>
+    <div class="legend-item"><div class="dot" style="background:#059669; border: 1px solid #059669"></div> Best Deal</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       1. ORLANDO  (from $146.45)
+  ══════════════════════════════════════════ -->
+  <section class="dest-section">
+    <div class="dest-header">
+      <div class="dest-title">
+        <div class="dest-flag">🌴</div>
+        <div>
+          <div class="dest-name">Orlando, Florida</div>
+          <div class="dest-sub">YYZ → MCO &bull; Air Canada</div>
+        </div>
+      </div>
+      <div class="dest-best-price">from <strong>$146.45</strong></div>
+    </div>
+    <div class="flights-grid">
+
+      <!-- Flight 1 -->
+      <div class="flight-card cheapest">
+        <div class="airline-row">
+          <span class="airline-badge">AC 1670 &bull; Air Canada</span>
+          <span class="fare-badge">BASIC</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">8:15am</div>
+            <div class="airport-code">YYZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"></div>
+            <div class="duration-label">2h 50m</div>
+            <div class="stops-label nonstop">Non-stop</div>
+          </div>
+          <div class="time-block">
+            <div class="time">11:05am</div>
+            <div class="airport-code">MCO</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$146.45</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-no">Carry-on ✗</span>
+          <span class="bag-pill bag-fee">1st bag CAD $45</span>
+        </div>
+      </div>
+
+      <!-- Flight 2 -->
+      <div class="flight-card">
+        <div class="airline-row">
+          <span class="airline-badge">AC 1674 &bull; Air Canada</span>
+          <span class="fare-badge">BASIC</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">5:55pm</div>
+            <div class="airport-code">YYZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"></div>
+            <div class="duration-label">2h 51m</div>
+            <div class="stops-label nonstop">Non-stop</div>
+          </div>
+          <div class="time-block">
+            <div class="time">8:46pm</div>
+            <div class="airport-code">MCO</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$146.45</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-no">Carry-on ✗</span>
+          <span class="bag-pill bag-fee">1st bag CAD $45</span>
+        </div>
+      </div>
+
+      <!-- Flight 3 -->
+      <div class="flight-card">
+        <div class="airline-row">
+          <span class="airline-badge">AC 1676 &bull; Air Canada</span>
+          <span class="fare-badge">BASIC</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">8:55pm</div>
+            <div class="airport-code">YYZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"></div>
+            <div class="duration-label">2h 51m</div>
+            <div class="stops-label nonstop">Non-stop</div>
+          </div>
+          <div class="time-block">
+            <div class="time">11:46pm</div>
+            <div class="airport-code">MCO</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$146.45</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-no">Carry-on ✗</span>
+          <span class="bag-pill bag-fee">1st bag CAD $45</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       2. MIAMI  (from $170.82)
+  ══════════════════════════════════════════ -->
+  <section class="dest-section">
+    <div class="dest-header">
+      <div class="dest-title">
+        <div class="dest-flag">🌊</div>
+        <div>
+          <div class="dest-name">Miami, Florida</div>
+          <div class="dest-sub">YYZ → FLL &bull; United Airlines</div>
+        </div>
+      </div>
+      <div class="dest-best-price">from <strong>$170.82</strong></div>
+    </div>
+    <div class="flights-grid">
+
+      <!-- Flight 1 -->
+      <div class="flight-card cheapest">
+        <div class="airline-row">
+          <span class="airline-badge">UA 3435+2266 &bull; United</span>
+          <span class="fare-badge">BASIC ECONOMY</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">7:30am</div>
+            <div class="airport-code">YYZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"><div class="stop-dot"></div></div>
+            <div class="duration-label">5h 41m</div>
+            <div class="stops-label">1 stop · EWR (59m)</div>
+          </div>
+          <div class="time-block">
+            <div class="time">1:11pm</div>
+            <div class="airport-code">FLL</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$170.82</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-no">Carry-on ✗</span>
+          <span class="bag-pill bag-fee">1st bag CAD $50</span>
+        </div>
+      </div>
+
+      <!-- Flight 2 -->
+      <div class="flight-card">
+        <div class="airline-row">
+          <span class="airline-badge">UA 3648+370 &bull; United</span>
+          <span class="fare-badge">BASIC ECONOMY</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">10:45am</div>
+            <div class="airport-code">YYZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"><div class="stop-dot"></div></div>
+            <div class="duration-label">5h 57m</div>
+            <div class="stops-label">1 stop · EWR (1h 8m)</div>
+          </div>
+          <div class="time-block">
+            <div class="time">4:42pm</div>
+            <div class="airport-code">FLL</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$170.82</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-no">Carry-on ✗</span>
+          <span class="bag-pill bag-fee">1st bag CAD $50</span>
+        </div>
+      </div>
+
+      <!-- Flight 3 -->
+      <div class="flight-card">
+        <div class="airline-row">
+          <span class="airline-badge">UA 3435+677 &bull; United</span>
+          <span class="fare-badge">BASIC ECONOMY</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">7:30am</div>
+            <div class="airport-code">YYZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"><div class="stop-dot"></div></div>
+            <div class="duration-label">6h 48m</div>
+            <div class="stops-label">1 stop · EWR (2h 3m)</div>
+          </div>
+          <div class="time-block">
+            <div class="time">2:18pm</div>
+            <div class="airport-code">FLL</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$170.82</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-no">Carry-on ✗</span>
+          <span class="bag-pill bag-fee">1st bag CAD $50</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       3. NEW YORK  (from $216.16)
+  ══════════════════════════════════════════ -->
+  <section class="dest-section">
+    <div class="dest-header">
+      <div class="dest-title">
+        <div class="dest-flag">🗽</div>
+        <div>
+          <div class="dest-name">New York City</div>
+          <div class="dest-sub">YTZ → LGA &bull; Air Canada</div>
+        </div>
+      </div>
+      <div class="dest-best-price">from <strong>$216.16</strong></div>
+    </div>
+    <div class="flights-grid">
+
+      <!-- Flight 1 -->
+      <div class="flight-card cheapest">
+        <div class="airline-row">
+          <span class="airline-badge">AC 8532 &bull; Air Canada</span>
+          <span class="fare-badge">BASIC</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">7:25am</div>
+            <div class="airport-code">YTZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"></div>
+            <div class="duration-label">1h 27m</div>
+            <div class="stops-label nonstop">Non-stop</div>
+          </div>
+          <div class="time-block">
+            <div class="time">8:52am</div>
+            <div class="airport-code">LGA</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$216.16</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-no">Carry-on ✗</span>
+          <span class="bag-pill bag-fee">1st bag CAD $45</span>
+        </div>
+      </div>
+
+      <!-- Flight 2 -->
+      <div class="flight-card">
+        <div class="airline-row">
+          <span class="airline-badge">AC 8534 &bull; Air Canada</span>
+          <span class="fare-badge">BASIC</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">11:00am</div>
+            <div class="airport-code">YTZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"></div>
+            <div class="duration-label">1h 27m</div>
+            <div class="stops-label nonstop">Non-stop</div>
+          </div>
+          <div class="time-block">
+            <div class="time">12:27pm</div>
+            <div class="airport-code">LGA</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$216.16</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-no">Carry-on ✗</span>
+          <span class="bag-pill bag-fee">1st bag CAD $45</span>
+        </div>
+      </div>
+
+      <!-- Flight 3 -->
+      <div class="flight-card">
+        <div class="airline-row">
+          <span class="airline-badge">AC 8536 &bull; Air Canada</span>
+          <span class="fare-badge">BASIC</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">2:20pm</div>
+            <div class="airport-code">YTZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"></div>
+            <div class="duration-label">1h 27m</div>
+            <div class="stops-label nonstop">Non-stop</div>
+          </div>
+          <div class="time-block">
+            <div class="time">3:47pm</div>
+            <div class="airport-code">LGA</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$216.16</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-no">Carry-on ✗</span>
+          <span class="bag-pill bag-fee">1st bag CAD $45</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       4. LONDON  (from $306.82)
+  ══════════════════════════════════════════ -->
+  <section class="dest-section">
+    <div class="dest-header">
+      <div class="dest-title">
+        <div class="dest-flag">🇬🇧</div>
+        <div>
+          <div class="dest-name">London, United Kingdom</div>
+          <div class="dest-sub">YTZ / YYZ → LGW &bull; Air Transat</div>
+        </div>
+      </div>
+      <div class="dest-best-price">from <strong>$306.82</strong></div>
+    </div>
+    <div class="flights-grid">
+
+      <!-- Flight 1 -->
+      <div class="flight-card cheapest">
+        <div class="airline-row">
+          <span class="airline-badge">TS 7326+728 &bull; Air Transat</span>
+          <span class="fare-badge">ECO BUDGET</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">8:55pm</div>
+            <div class="airport-code">YTZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"><div class="stop-dot"></div></div>
+            <div class="duration-label">31h 55m</div>
+            <div class="stops-label">1 stop · YUL (23h 55m)</div>
+          </div>
+          <div class="time-block">
+            <div class="time">9:50am<span style="font-size:0.6rem;color:#f59e0b">+2</span></div>
+            <div class="airport-code">LGW</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$306.82</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-ok">Carry-on ✓</span>
+          <span class="bag-pill bag-fee">1st bag CAD $85</span>
+        </div>
+      </div>
+
+      <!-- Flight 2 -->
+      <div class="flight-card">
+        <div class="airline-row">
+          <span class="airline-badge">TS 122 &bull; Air Transat</span>
+          <span class="fare-badge">ECO BUDGET</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">10:45pm</div>
+            <div class="airport-code">YYZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"></div>
+            <div class="duration-label">7h 0m</div>
+            <div class="stops-label nonstop">Non-stop</div>
+          </div>
+          <div class="time-block">
+            <div class="time">10:45am<span style="font-size:0.6rem;color:#f59e0b">+1</span></div>
+            <div class="airport-code">LGW</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$312.54</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-ok">Carry-on ✓</span>
+          <span class="bag-pill bag-fee">1st bag CAD $85</span>
+        </div>
+      </div>
+
+      <!-- Flight 3 -->
+      <div class="flight-card">
+        <div class="airline-row">
+          <span class="airline-badge">TS 7805+728 &bull; Air Transat</span>
+          <span class="fare-badge">ECO BUDGET</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">11:15pm</div>
+            <div class="airport-code">YYZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"><div class="stop-dot"></div></div>
+            <div class="duration-label">29h 35m</div>
+            <div class="stops-label">1 stop · YUL (21h 28m)</div>
+          </div>
+          <div class="time-block">
+            <div class="time">9:50am<span style="font-size:0.6rem;color:#f59e0b">+2</span></div>
+            <div class="airport-code">LGW</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$315.90</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-ok">Carry-on ✓</span>
+          <span class="bag-pill bag-fee">1st bag CAD $85</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       5. CHICAGO  (from $343.28)
+  ══════════════════════════════════════════ -->
+  <section class="dest-section">
+    <div class="dest-header">
+      <div class="dest-title">
+        <div class="dest-flag">🌆</div>
+        <div>
+          <div class="dest-name">Chicago, Illinois</div>
+          <div class="dest-sub">YTZ → MDW &bull; Porter Airlines / Air Transat</div>
+        </div>
+      </div>
+      <div class="dest-best-price">from <strong>$343.28</strong></div>
+    </div>
+    <div class="flights-grid">
+
+      <!-- Flight 1 -->
+      <div class="flight-card cheapest">
+        <div class="airline-row">
+          <span class="airline-badge">PD 2387 &bull; Porter Airlines</span>
+          <span class="fare-badge">STANDARD</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">8:55am</div>
+            <div class="airport-code">YTZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"></div>
+            <div class="duration-label">1h 50m</div>
+            <div class="stops-label nonstop">Non-stop</div>
+          </div>
+          <div class="time-block">
+            <div class="time">9:45am</div>
+            <div class="airport-code">MDW</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$343.28</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-ok">Carry-on ✓</span>
+          <span class="bag-pill bag-fee">1st bag $50–69</span>
+        </div>
+      </div>
+
+      <!-- Flight 2 -->
+      <div class="flight-card">
+        <div class="airline-row">
+          <span class="airline-badge">PD 2393 &bull; Porter Airlines</span>
+          <span class="fare-badge">STANDARD</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">1:45pm</div>
+            <div class="airport-code">YTZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"></div>
+            <div class="duration-label">1h 50m</div>
+            <div class="stops-label nonstop">Non-stop</div>
+          </div>
+          <div class="time-block">
+            <div class="time">2:35pm</div>
+            <div class="airport-code">MDW</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$343.28</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-ok">Carry-on ✓</span>
+          <span class="bag-pill bag-fee">1st bag $50–69</span>
+        </div>
+      </div>
+
+      <!-- Flight 3 -->
+      <div class="flight-card">
+        <div class="airline-row">
+          <span class="airline-badge">TS 7060 &bull; Air Transat / Porter</span>
+          <span class="fare-badge">ECO STANDARD</span>
+        </div>
+        <div class="time-row">
+          <div class="time-block">
+            <div class="time">8:55am</div>
+            <div class="airport-code">YTZ</div>
+          </div>
+          <div class="flight-line">
+            <div class="line-track"></div>
+            <div class="duration-label">1h 50m</div>
+            <div class="stops-label nonstop">Non-stop</div>
+          </div>
+          <div class="time-block">
+            <div class="time">9:45am</div>
+            <div class="airport-code">MDW</div>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="price-block">
+            <div class="price">$358.08</div>
+            <div class="price-sub">incl. taxes &amp; fees</div>
+          </div>
+          <a class="book-btn" href="https://www.expedia.com" target="_blank">Book →</a>
+        </div>
+        <div class="bag-row">
+          <span class="bag-pill bag-ok">Personal item ✓</span>
+          <span class="bag-pill bag-ok">Carry-on ✓</span>
+          <span class="bag-pill bag-fee">1st bag CAD $36.75</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="disclaimer">
+    Prices fetched on <strong>May 15, 2026</strong> for travel on <strong>May 20, 2026</strong> &bull; 1 adult, Economy class.<br/>
+    All prices in USD and include taxes &amp; fees. Fares may change — verify on the airline's website before booking.<br/>
+    Data sourced via <a href="https://www.expedia.com" target="_blank">Expedia</a>. "Book" links go to Expedia.com.
+    <a href="https://www.expedia.com/lp/b/sort-order-info" target="_blank" style="margin-left:0.5rem">How sort order works →</a>
+  </div>
+</main>
+
+</body>
+</html>
